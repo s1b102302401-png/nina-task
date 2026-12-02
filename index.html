@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第二課題</title>
+<style>
+  body{font-family:sans-serif;text-align:center;margin:16px}
+  #timer{font-size:32px;font-weight:bold;margin:8px}
+  #box{overflow:auto;max-height:85vh}
+  img{max-width:100%;max-height:85vh}
+  img.zoom{max-width:none;max-height:none;width:200%}
+  button{font-size:22px;padding:10px 40px}
+</style></head>
+<body>
+  <div id="before">
+    <p id="msg">読み込み中です。しばらくお待ちください…</p>
+    <button id="startBtn" onclick="start()" disabled>スタート</button>
+  </div>
+  <div id="task" style="display:none">
+    <div id="timer">60</div>
+    <div id="box"><img id="img"></div>
+  </div>
+  <div id="after" style="display:none">
+    <h2>終了です</h2>
+    <p>このタブを閉じて、フォームに戻り発見数を入力してください。</p>
+  </div>
+<script>
+  // ===== ここを設定 =====
+  const TIME_SEC = 60;
+  const ALLOW_ZOOM = false;
+  const IMAGES = { easy: "easy.png", normal: "normal.png", hard: "hard.png" };
+  // =====================
+
+  const LEVEL = new URLSearchParams(location.search).get("level");
+  const img = document.getElementById("img");
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("startBtn");
+
+  if (ALLOW_ZOOM) {
+    img.style.cursor = "zoom-in";
+    img.onclick = () => img.classList.toggle("zoom");
+  }
+
+  // 先に画像を読み込んでからスタートできるようにする
+  if (!IMAGES[LEVEL]) {
+    msg.textContent = "URLが正しくありません。実験者に知らせてください。";
+  } else {
+    const pre = new Image();
+    pre.onload = () => {
+      msg.textContent = "準備ができたら「スタート」を押してください。60秒たつと絵は消えます。";
+      btn.disabled = false;
+    };
+    pre.onerror = () => {
+      msg.textContent = "画像を読み込めませんでした。実験者に知らせてください。";
+    };
+    pre.src = IMAGES[LEVEL];
+  }
+
+  function start(){
+    document.getElementById("before").style.display = "none";
+    img.src = IMAGES[LEVEL];
+    document.getElementById("task").style.display = "block";
+    const end = Date.now() + TIME_SEC * 1000;
+    const iv = setInterval(() => {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      document.getElementById("timer").textContent = Math.max(left, 0);
+      if (left <= 0) { clearInterval(iv); finish(); }
+    }, 200);
+  }
+  function finish(){
+    document.getElementById("task").style.display = "none";
+    img.src = "";
+    document.getElementById("after").style.display = "block";
+  }
+</script>
+</body></html>
